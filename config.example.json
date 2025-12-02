@@ -1,0 +1,63 @@
+{
+  "$schema": "./config.schema.json",
+  "apiUrl": "https://api.example.com",
+  "openApiSpecPath": "./open-api.json",
+  "serverName": "my-api-mcp",
+  "serverVersion": "1.0.0",
+
+  "_comment": "Authentication configuration examples (uncomment the one you need):",
+
+  "_auth_none": {
+    "type": "none"
+  },
+
+  "_auth_basic": {
+    "type": "basic",
+    "username": "myuser",
+    "password": "mypassword"
+  },
+
+  "_auth_api_key_header": {
+    "type": "api-key",
+    "keyName": "X-API-Key",
+    "keyValue": "your-api-key-here",
+    "location": "header"
+  },
+
+  "_auth_api_key_query": {
+    "type": "api-key",
+    "keyName": "apikey",
+    "keyValue": "your-api-key-here",
+    "location": "query"
+  },
+
+  "_auth_bearer_static": {
+    "type": "bearer-token",
+    "token": "your-static-bearer-token"
+  },
+
+  "_auth_bearer_endpoint": {
+    "type": "bearer-endpoint",
+    "endpoint": "/auth/token",
+    "method": "POST",
+    "body": {
+      "key": "${API_KEY}",
+      "secret": "${API_SECRET}"
+    },
+    "tokenPath": "token",
+    "expiresIn": 3600
+  },
+
+  "_auth_oauth2": {
+    "type": "oauth2-client-credentials",
+    "tokenUrl": "https://auth.example.com/oauth/token",
+    "clientId": "your-client-id",
+    "clientSecret": "your-client-secret",
+    "scopes": ["read", "write"],
+    "credentialsInBody": false
+  },
+
+  "auth": {
+    "type": "none"
+  }
+}

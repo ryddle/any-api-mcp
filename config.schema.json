@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Any API MCP Server Configuration",
+  "description": "Configuration schema for any-api-mcp server",
+  "type": "object",
+  "required": ["apiUrl", "openApiSpecPath", "auth"],
+  "properties": {
+    "apiUrl": {
+      "type": "string",
+      "description": "Base URL of the API",
+      "examples": ["https://api.example.com", "http://localhost:8080/api"]
+    },
+    "openApiSpecPath": {
+      "type": "string",
+      "description": "Path to the OpenAPI specification file (relative or absolute)",
+      "examples": ["./open-api.json", "/path/to/openapi.yaml"]
+    },
+    "serverName": {
+      "type": "string",
+      "description": "Name of the MCP server",
+      "default": "any-api-mcp"
+    },
+    "serverVersion": {
+      "type": "string",
+      "description": "Version of the MCP server",
+      "default": "0.1.0"
+    },
+    "auth": {
+      "description": "Authentication configuration",
+      "oneOf": [
+        {
+          "type": "object",
+          "title": "No Authentication",
+          "required": ["type"],
+          "properties": {
+            "type": { "const": "none" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "HTTP Basic Authentication",
+          "required": ["type", "username", "password"],
+          "properties": {
+            "type": { "const": "basic" },
+            "username": { "type": "string", "description": "Username for basic auth" },
+            "password": { "type": "string", "description": "Password for basic auth" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "API Key Authentication",
+          "required": ["type", "keyName", "keyValue", "location"],
+          "properties": {
+            "type": { "const": "api-key" },
+            "keyName": { "type": "string", "description": "Name of the header, query param, or cookie" },
+            "keyValue": { "type": "string", "description": "The API key value" },
+            "location": { 
+              "type": "string", 
+              "enum": ["header", "query", "cookie"],
+              "description": "Where to send the API key"
+            },
+            "prefix": { "type": "string", "description": "Optional prefix (e.g., 'Api-Key ')" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "Static Bearer Token",
+          "required": ["type", "token"],
+          "properties": {
+            "type": { "const": "bearer-token" },
+            "token": { "type": "string", "description": "The static bearer token" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "Bearer Token from Endpoint",
+          "required": ["type", "endpoint", "tokenPath"],
+          "properties": {
+            "type": { "const": "bearer-endpoint" },
+            "endpoint": { "type": "string", "description": "Auth endpoint URL (relative or absolute)" },
+            "method": { "type": "string", "enum": ["GET", "POST"], "default": "POST" },
+            "body": { 
+              "type": "object", 
+              "description": "Request body (supports ${VAR} placeholders for env vars)",
+              "additionalProperties": true
+            },
+            "headers": { 
+              "type": "object", 
+              "description": "Additional headers for the auth request",
+              "additionalProperties": { "type": "string" }
+            },
+            "tokenPath": { "type": "string", "description": "JSON path to the token in response (e.g., 'data.token')" },
+            "expiresIn": { "type": "integer", "description": "Token expiration in seconds" },
+            "expiresInPath": { "type": "string", "description": "JSON path to expiration in response" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "title": "OAuth2 Client Credentials",
+          "required": ["type", "tokenUrl", "clientId", "clientSecret"],
+          "properties": {
+            "type": { "const": "oauth2-client-credentials" },
+            "tokenUrl": { "type": "string", "description": "OAuth2 token endpoint URL" },
+            "clientId": { "type": "string", "description": "OAuth2 client ID" },
+            "clientSecret": { "type": "string", "description": "OAuth2 client secret" },
+            "scopes": { 
+              "type": "array", 
+              "items": { "type": "string" },
+              "description": "OAuth2 scopes"
+            },
+            "credentialsInBody": { 
+              "type": "boolean", 
+              "description": "Send credentials in body instead of Basic Auth header",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": true
+}
